@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>貸出ランキング</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <h1>貸出ランキング</h1>
+
+    <canvas id="rankingChart"></canvas>
+
+    <script>
+        const labels = {{ labels | tojson }};
+        const counts = {{ counts | tojson }};
+
+        const ctx = document.getElementById('rankingChart');
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: '貸出回数',
+                    data: counts
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        },
+                        title: {
+                            display: true,
+                            text: '貸出回数'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: '書籍名'
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+
+    <a href="{{ url_for('loan.list') }}">貸出一覧に戻る</a>
+
+</body>
+</html>
