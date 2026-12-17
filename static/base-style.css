@@ -37,3 +37,14 @@ th {
 .breadcrumb li:nth-last-child()::after {
   content: "";
 }
+
+section {
+    display: block;
+    unicode-bidi: isolate;
+}
+
+.current_summary{
+    padding: 1rem;
+    border-radius: 4px;
+    border: 1px rgba(0, 0, 0, 0.24) solid;
+}

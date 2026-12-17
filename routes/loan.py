@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from models import Loan,User,Book
 from datetime import datetime, timedelta
+from peewee import fn
 
 # Blueprintの作成
 loan_bp = Blueprint('loan', __name__, url_prefix='/dates')
@@ -65,7 +66,6 @@ def edit(loan_id):
                 flash('この本は既に別の会員に貸し出されています。')
                 return redirect(url_for('loan.edit', loan_id=loan_id))
 
-
         loan.member = member
         loan.book = book
         loan.status = status
@@ -74,3 +74,24 @@ def edit(loan_id):
         return redirect(url_for('loan.list'))
 
     return render_template('loan_edit.html', loan=loan, users=User.select(), books=Book.select())    
+
+@loan_bp.route('/ranking')
+def ranking():
+    rankings = (
+        Loan
+        .select(
+            Loan.book,
+            fn.COUNT(Loan.id).alias('count')
+        )
+        .group_by(Loan.book)
+        .order_by(fn.COUNT(Loan.id).desc())
+    )
+
+    labels = [item.book for item in rankings]
+    counts = [item.count for item in rankings]
+
+    return render_template(
+        'index.html',
+        labels=labels,
+        counts=counts
+    )

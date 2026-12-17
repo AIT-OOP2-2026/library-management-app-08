@@ -16,10 +16,19 @@ for blueprint in blueprints:
 # ホームページのルート
 @app.route('/')
 def index():
-    # Userテーブルから {名前: 会員番号} の辞書を作成
-    member_id_map = {u.name: u.member_id for u in User.select()}
+    # 1. 本のランキング（#8）
+    rankings = (
+        Loan
+        .select(Loan.book, fn.COUNT(Loan.id).alias('count'))
+        .group_by(Loan.book)
+        .order_by(fn.COUNT(Loan.id).desc())
+        .limit(3)
+    )
+    labels = [item.book for item in rankings]
+    counts = [item.count for item in rankings]
 
-    # Loanテーブルから名前ごとに貸出冊数を集計（多い順に上位3名）
+    # 2. 会員ランキング TOP3
+    member_id_map = {u.name: u.member_id for u in User.select()}
     top_loans = (
         Loan
         .select(Loan.member, fn.COUNT(Loan.id).alias('count'))
@@ -43,7 +52,12 @@ def index():
             'percent': percent,
         })
 
-    return render_template('index.html', ranking=ranking)
+    return render_template(
+        'index.html',
+        labels=labels,
+        counts=counts,
+        ranking=ranking,
+    )
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=8080, debug=True)
