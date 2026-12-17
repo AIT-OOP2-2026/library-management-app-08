@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, url_for
-from models import Book
+from models import Book, Loan
 
 book_bp = Blueprint('book', __name__, url_prefix='/books')
 GENRES = ['文学・小説', 'ビジネス・経済', 'コンピュータ・IT', '実用・趣味', 'その他']
@@ -8,14 +8,18 @@ GENRES = ['文学・小説', 'ビジネス・経済', 'コンピュータ・IT',
 @book_bp.route('/')
 def list():
     books = Book.select()
-    # Loanがマージされたら、ここをLoanから取得する処理に書き換える
-    borrowed_ids = set()
+
+    # Loanテーブルから status が「貸出中」の本のタイトルだけを取得
+    # （「返却済み」になった本はここに入らないので「貸出可」に戻る）
+    borrowed_titles = {
+        loan.book for loan in Loan.select().where(Loan.status == '貸出中')
+    }
 
     return render_template(
         'book_list.html',
         title='本の一覧',
         items=books,
-        borrowed_ids=borrowed_ids
+        borrowed_titles=borrowed_titles
     )
 
 
