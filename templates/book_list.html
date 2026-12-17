@@ -27,7 +27,7 @@
             <td>{{ item.title }}</td>
             <td>{{ item.genre }}</td>
             <td>
-                {% if item.id in borrowed_ids %}
+                {% if item.title in borrowed_titles %}
                     <strong>貸出中</strong>
                 {% else %}
                     貸出可
