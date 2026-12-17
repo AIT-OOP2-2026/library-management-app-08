@@ -7,7 +7,13 @@
 </head>
 <body>
     <h1>貸し出し登録</h1>
-
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p class="flash-message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
     <form method="POST">
         <label>名前：</label>
         <select name="member" required>
