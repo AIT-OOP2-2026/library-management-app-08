@@ -55,6 +55,78 @@
     });
 </script>
 </section>
-    
+<section class="genre_summary">
+  <h2>登録本のジャンル別ランキング</h2>
+  
+  <div class="genre-ranking-chart" style="position: relative; width: 100%; max-width: 520px; height: 280px;">
+      <canvas id="genreRankingChart"></canvas>
+      <p id="genreRankingEmpty" style="display: none;">まだ本が登録されていません。</p>
+  </div>
+  
+  <script>
+      fetch("{{ url_for('book.genre_ranking') }}")
+          .then(response => {
+              if (!response.ok) {
+                  throw new Error('データ取得に失敗しました');
+              }
+              return response.json();
+          })
+          .then(data => {
+              const canvas = document.getElementById('genreRankingChart');
+              const emptyMessage = document.getElementById('genreRankingEmpty');
+  
+              if (!data.total || data.total === 0) {
+                  canvas.style.display = 'none';
+                  emptyMessage.style.display = 'block';
+                  return;
+              }
+  
+              const genreLabels = data.ranking.map(
+                  item => `${item.rank}位: ${item.genre} (${item.count}冊)`
+              );
+  
+              new Chart(canvas, {
+                  type: 'pie',
+                  data: {
+                      labels: genreLabels,
+                      datasets: [{
+                          label: '登録冊数',
+                          data: data.counts,
+                          backgroundColor: [
+                              '#36A2EB',
+                              '#FF6384',
+                              '#FF9F40',
+                              '#FFCE56',
+                              '#4BC0C0'
+                          ],
+                          borderColor: '#ffffff',
+                          borderWidth: 2
+                      }]
+                  },
+                  options: {
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                          legend: {
+                              position: 'right'
+                          },
+                          tooltip: {
+                              callbacks: {
+                                  title: (items) => data.labels[items[0].dataIndex],
+                                  label: (ctx) => {
+                                      const idx = ctx.dataIndex;
+                                      return ` ${data.counts[idx]}冊 (${data.ratios[idx]}%)`;
+                                  }
+                              }
+                          }
+                      }
+                  }
+              });
+          })
+          .catch(error => {
+              console.error('ジャンル別ランキングの取得エラー:', error);
+          });
+  </script>
+  </section>
 </body>
 </html>
