@@ -1,7 +1,8 @@
 # アプリ名: 図書貸出管理アプリ
 
 概要:
-図書館の本と会員を登録し、どの会員がどの本をいつ借りたかを管理するアプリです。
+図書館の利用者と本を登録し、誰がどの本をいつ借りたかを管理するアプリです。
+トップページでは、登録されたデータを集計して、ジャンル別の貸出数や利用者ランキングなどをグラフで表示します。
 
 ## メンバーと担当
 
@@ -14,19 +15,22 @@
 
 ## データ設計
 
-- 本（Book）: title 文字 / author 文字 / genre 文字 / pages 整数 / published_year 整数
-- 会員（Member）: name 文字 / grade 整数 / joined_date 日付
-- 貸出（Loan）: member 会員 / book 本 / loan_date 日付 / due_date 日付
+| データ | 項目 | 型 | 内容 |
+|---|---|---|---|
+| 利用者（User） | name | 文字列 | 名前 |
+|  | member_id | 文字列 | 会員番号 |
+| 本（Book） | title | 文字列 | 本のタイトル |
+|  | genre | 文字列 | ジャンル（5種類から選択） |
+| 貸出（Loan） | member | 利用者への参照 | 借りた人 |
+|  | book | 本への参照 | 借りた本 |
+|  | loan_date | 日時 | 貸出日 |
+|  | due_date | 日時 | 返却期限（貸出日の7日後） |
 
 ## アピールポイント
 
-この部分に、発表に替わる内容を書きます。
-アプリケーション動作のサンプル動画などを貼り付けられると良いです。
-※動画の貼り付けは、GIFアニメーションなどでも可です。
+（集計とグラフができたら書く）
 
 ## 動作条件: require
-
-> 動作に必要な条件を書いてください。
 
 ```bash
 python 3.14 or higher
@@ -38,9 +42,19 @@ peewee==4.5.3
 
 ## 使い方: usage
 
-> このリポジトリのアプリを動作させるために行う手順を詳細に書いてください。
-
+1. このリポジトリをクローンする
 ```bash
-$ python app.py
-# Try accessing "http://localhost:8080" in your browser.
+git clone https://github.com/AIT-OOP2-2026/webapp-G08.git
+cd webapp-G08
 ```
+2. 必要なライブラリをインストールする
+```bash
+pip install Flask==3.1.3 peewee==4.5.3
+```
+3. アプリを起動する
+```bash
+python app.py
+```
+4. ブラウザで http://localhost:8080 を開く
+
+※ 以前のバージョンを動かしたことがある場合は、起動前に `my_database.db` を削除してください。
