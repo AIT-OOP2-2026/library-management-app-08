@@ -1,0 +1,31 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>貸出情報の編集・返却</title>
+</head>
+<body>
+    <h1>貸出情報の編集・返却</h1>
+
+    <form method="POST">
+        <label>名前：</label>
+        <input type="text" name="member" value="{{ loan.member }}" required>
+        <br>
+
+        <label>本のタイトル</label>
+        <input type="text" name="book" value="{{ loan.book }}" required>
+        <br>
+
+        <label>貸出状況：</label>
+        <select name= "status" required>
+            <option value="貸出中" {% if loan.status == '貸出中' %}selected{% endif %}>貸出中</option>
+            <option value="返却済み" {% if loan.status == '返却済み' %}selected{% endif %}>返却済み</option>
+        </select><br>
+
+        <button type=""submit">更新</button>
+    </form>
+
+    <a href="{{ url_for('loan.list') }}">一覧に戻る</a>
+</body>
+</html>

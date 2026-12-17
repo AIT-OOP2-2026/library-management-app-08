@@ -17,21 +17,23 @@
     <table>
         <thead>
             <tr>
+            <th></th>
             <th>名前</th>
             <th>本のタイトル</th>
-            <th>status</th>
             <th>貸出日</th>
             <th>返却期限</th>
+            <th>貸出状況</th>
             </tr>
         </thead>
         <tbody>
             {% for item in items %}
             <tr>
+                <td><a href="{{ url_for('loan.edit',loan_id=item.id) }}">編集・返却</a></td>
             <td>{{ item.member }}</td>
             <td>{{ item.book }}</td>
-            <td>{{ item.book }}</td>
-            <td>{{ item.loan_date }}</td>
-            <td>{{ item.due_date }}</td>
+            <td>{{ item.loan_date.strftime('%Y-%m-%d') }}</td>
+            <td>{{ item.due_date.strftime('%Y-%m-%d') }}</td>
+            <td><strong>{{ item.status }}</strong></td>
             </tr>
             {% endfor %}
         </tbody>

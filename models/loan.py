@@ -8,6 +8,7 @@ class Loan(Model):
     book = CharField()
     loan_date = DateTimeField()
     due_date = DateTimeField()
+    status = CharField(default='貸出中')
     
 
     class Meta:
