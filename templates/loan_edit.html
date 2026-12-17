@@ -31,7 +31,7 @@
             <option value="返却済み" {% if loan.status == '返却済み' %}selected{% endif %}>返却済み</option>
         </select><br>
 
-        <button type=""submit" href="{{ url_for('loan.list') }}">更新</button>
+        <button type="submit">更新</button>
     </form>
 
     <a href="{{ url_for('loan.list') }}">一覧に戻る</a>

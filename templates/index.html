@@ -14,5 +14,12 @@
       <li><a href="{{ url_for('loan.list') }}">貸出日</a></li>
 
     </ul>
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p class="flash-message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
 </body>
 </html>
