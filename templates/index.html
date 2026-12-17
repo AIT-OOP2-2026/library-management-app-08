@@ -12,7 +12,50 @@
       <li><a href="{{ url_for('book.list') }}">本</a></li>
       <li><a href="{{ url_for('order.list') }}">注文</a></li>
       <li><a href="{{ url_for('loan.list') }}">貸出日</a></li>
-
     </ul>
+<section class="current_summary">
+<h2>貸出ランキング TOP3</h2>
+
+<div class="ranking-chart">
+    <canvas id="rankingChart"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const labels = {{ labels | tojson }};
+    const counts = {{ counts | tojson }};
+
+    new Chart(document.getElementById('rankingChart'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: '貸出回数',
+                data: counts
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y',
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+</script>
+</section>
+    
 </body>
 </html>
