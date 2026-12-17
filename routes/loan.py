@@ -1,5 +1,5 @@
-from flask import Blueprint, render_template, request, redirect, url_for
-from models import Loan
+from flask import Blueprint, render_template, request, redirect, url_for, flash
+from models import Loan,User,Book
 from datetime import datetime, timedelta
 
 # Blueprintの作成
@@ -23,14 +23,23 @@ def add():
         member = request.form['member']
         book = request.form['book']
 
+        # すでに貸出中か確認
+        existing_loan = Loan.select().where(
+            (Loan.book == book) &
+            (Loan.status == '貸出中')
+        ).exists()
+
+        if existing_loan:
+            flash('この本はすでに貸出中です。')
+            return redirect(url_for('loan.add'))
+
         loan_date = datetime.now()
 
         due_date = loan_date + timedelta(days=7)
 
-        Loan.create(member=member,book=book,loan_date=loan_date,due_date=due_date)
+        Loan.create(member=member,book=book,loan_date=loan_date,due_date=due_date,status='貸出中')
         return redirect(url_for('loan.list'))
-    
-    return render_template('loan_add.html')
+    return render_template('loan_add.html', users=User.select(), books=Book.select())    
 
 
 @loan_bp.route('/edit/<int:loan_id>', methods=['GET', 'POST'])
@@ -40,9 +49,28 @@ def edit(loan_id):
         return redirect(url_for('loan.list'))
 
     if request.method == 'POST':
-        loan.member = request.form['member']
-        loan.book = request.form['book']
+        member = request.form['member']
+        book = request.form['book']
+        status = request.form['status']
+
+        # 貸出中に変更する場合だけ確認する
+        if status == '貸出中':
+            existing_loan = Loan.select().where(
+                (Loan.book == book) &
+                (Loan.status == '貸出中') &
+                (Loan.id != loan_id)
+            ).exists()
+
+            if existing_loan:
+                flash('この本は既に別の会員に貸し出されています。')
+                return redirect(url_for('loan.edit', loan_id=loan_id))
+
+
+        loan.member = member
+        loan.book = book
+        loan.status = status
         loan.save()
+
         return redirect(url_for('loan.list'))
 
-    return render_template('loan_edit.html', loan=loan)
+    return render_template('loan_edit.html', loan=loan, users=User.select(), books=Book.select())    

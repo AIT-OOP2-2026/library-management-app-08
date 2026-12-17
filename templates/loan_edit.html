@@ -1,0 +1,45 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>貸出情報の編集・返却</title>
+</head>
+<body>
+    <h1>貸出情報の編集・返却</h1>
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p class="flash-message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    <form method="POST">
+        <label>名前：</label>
+        <select name="member" required>
+            {% for user in users %}
+            <option value="{{ user.name }}" {% if user.name == loan.member %}selected{% endif %}>{{ user.name }}</option>
+            {% endfor %}
+        </select>        
+        <br>
+
+        <label>本のタイトル</label>
+        <select name="book" required>
+            {% for book in books %}
+            <option value="{{ book.title }}" {% if book.title == loan.book %}selected{% endif %}>{{ book.title }}</option>
+            {% endfor %}
+        </select>        
+        <br>
+
+        <label>貸出状況：</label>
+        <select name= "status" required>
+            <option value="貸出中" {% if loan.status == '貸出中' %}selected{% endif %}>貸出中</option>
+            <option value="返却済み" {% if loan.status == '返却済み' %}selected{% endif %}>返却済み</option>
+        </select><br>
+
+        <button type="submit">更新</button>
+    </form>
+
+    <a href="{{ url_for('loan.list') }}">一覧に戻る</a>
+</body>
+</html>
