@@ -1,5 +1,6 @@
 from flask import Flask, render_template
-from models import initialize_database
+from peewee import fn
+from models import initialize_database, Loan, User
 from routes import blueprints
 
 app = Flask(__name__)
@@ -15,7 +16,34 @@ for blueprint in blueprints:
 # ホームページのルート
 @app.route('/')
 def index():
-    return render_template('index.html')
+    # Userテーブルから {名前: 会員番号} の辞書を作成
+    member_id_map = {u.name: u.member_id for u in User.select()}
+
+    # Loanテーブルから名前ごとに貸出冊数を集計（多い順に上位3名）
+    top_loans = (
+        Loan
+        .select(Loan.member, fn.COUNT(Loan.id).alias('count'))
+        .group_by(Loan.member)
+        .order_by(fn.COUNT(Loan.id).desc())
+        .limit(3)
+    )
+
+    rows = list(top_loans)
+    max_count = rows[0].count if rows else 1  # 1位の冊数を100%の基準にする
+
+    ranking = []
+    for i, row in enumerate(rows, start=1):
+        member_id = member_id_map.get(row.member, '不明')
+        percent = round(row.count / max_count * 100)
+        ranking.append({
+            'rank': i,
+            'name': row.member,
+            'member_id': member_id,
+            'count': row.count,
+            'percent': percent,
+        })
+
+    return render_template('index.html', ranking=ranking)
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=8080, debug=True)
