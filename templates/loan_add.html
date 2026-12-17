@@ -10,14 +10,22 @@
 
     <form method="POST">
         <label>名前：</label>
-        <input type="text" name="member" required>
+        <select name="member" required>
+            {% for user in users %}
+            <option value="{{ user.name }}">{{ user.name }}</option>
+            {% endfor %}
+        </select>
         <br>
 
         <label>本のタイトル</label>
-        <input type="text" name="book" required>
+        <select name="book" required>
+            {% for book in books %}
+            <option value="{{ book.title }}">{{ book.title }}</option>
+            {% endfor %}
+        </select>
         <br>
 
-        <button type="submit">登録</button>
+        <button type="submit" href="{{ url_for('loan.list') }}">登録</button>
     </form>
 
     <a href="{{ url_for('loan.list') }}">一覧に戻る</a>

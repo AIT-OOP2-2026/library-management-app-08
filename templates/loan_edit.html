@@ -10,11 +10,19 @@
 
     <form method="POST">
         <label>名前：</label>
-        <input type="text" name="member" value="{{ loan.member }}" required>
+        <select name="member" required>
+            {% for user in users %}
+            <option value="{{ user.name }}" {% if user.name == loan.member %}selected{% endif %}>{{ user.name }}</option>
+            {% endfor %}
+        </select>        
         <br>
 
         <label>本のタイトル</label>
-        <input type="text" name="book" value="{{ loan.book }}" required>
+        <select name="book" required>
+            {% for book in books %}
+            <option value="{{ book.title }}" {% if book.title == loan.book %}selected{% endif %}>{{ book.title }}</option>
+            {% endfor %}
+        </select>        
         <br>
 
         <label>貸出状況：</label>
@@ -23,7 +31,7 @@
             <option value="返却済み" {% if loan.status == '返却済み' %}selected{% endif %}>返却済み</option>
         </select><br>
 
-        <button type=""submit">更新</button>
+        <button type=""submit" href="{{ url_for('loan.list') }}">更新</button>
     </form>
 
     <a href="{{ url_for('loan.list') }}">一覧に戻る</a>

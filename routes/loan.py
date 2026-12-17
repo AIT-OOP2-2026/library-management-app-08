@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
-from models.loan import Loan
+from models import Loan,User,Book
 from datetime import datetime, timedelta
 
 # Blueprintの作成
@@ -38,9 +38,7 @@ def add():
         due_date = loan_date + timedelta(days=7)
 
         Loan.create(member=member,book=book,loan_date=loan_date,due_date=due_date,status='貸出中')
-        return redirect(url_for('loan.list'))
-    
-    return render_template('loan_add.html')
+    return render_template('loan_add.html', users=User.select(), books=Book.select())    
 
 
 @loan_bp.route('/edit/<int:loan_id>', methods=['GET', 'POST'])
@@ -56,4 +54,4 @@ def edit(loan_id):
         loan.save()
         return redirect(url_for('loan.list'))
 
-    return render_template('loan_edit.html', loan=loan)
+    return render_template('loan_edit.html', loan=loan, users=User.select(), books=Book.select())    
