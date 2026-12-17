@@ -2,17 +2,15 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <title>注文管理システム</title>
+    <title>図書貸出管理システム</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='base-style.css') }}">
 </head>
 <body>
-    <h1>注文管理システム</h1>
+    <h1>図書貸出管理システム</h1>
     <ul>
       <li><a href="{{ url_for('user.list') }}">ユーザー</a></li>
       <li><a href="{{ url_for('book.list') }}">本</a></li>
-      <li><a href="{{ url_for('order.list') }}">注文</a></li>
-      <li><a href="{{ url_for('loan.list') }}">貸出日</a></li>
-
+      <li><a href="{{ url_for('loan.list') }}">貸出一覧</a></li>
     </ul>
 </body>
 </html>
