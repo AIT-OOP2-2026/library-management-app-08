@@ -4,6 +4,41 @@
     <meta charset="UTF-8">
     <title>図書貸出管理システム</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='base-style.css') }}">
+    <style>
+        .ranking-chart {
+            position: relative;
+            width: 100%;
+            max-width: 720px;
+            height: 260px;
+        }
+        .member-ranking-table {
+            width: 100%;
+            max-width: 720px;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        .member-ranking-table th,
+        .member-ranking-table td {
+            border: none;
+            border-bottom: 1px solid #ddd;
+            padding: 12px 10px;
+            text-align: left;
+            background: transparent;
+        }
+        .member-progress-track {
+            width: 100%;
+            min-width: 160px;
+            height: 18px;
+            background-color: #ececec;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .member-progress-bar {
+            height: 100%;
+            background-color: #888;
+            border-radius: 4px;
+        }
+    </style>
 </head>
 <body>
     <h1>図書貸出管理システム</h1>
@@ -12,49 +47,89 @@
       <li><a href="{{ url_for('book.list') }}">本</a></li>
       <li><a href="{{ url_for('loan.list') }}">貸出一覧</a></li>
     </ul>
-<section class="current_summary">
-<h2>貸出ランキング TOP3</h2>
 
-<div class="ranking-chart">
-    <canvas id="rankingChart"></canvas>
-</div>
+    <section class="current_summary">
+        <h2>貸出ランキング TOP3</h2>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <div class="ranking-chart">
+            <canvas id="rankingChart"></canvas>
+        </div>
 
-<script>
-    const labels = {{ labels | tojson }};
-    const counts = {{ counts | tojson }};
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    new Chart(document.getElementById('rankingChart'), {
-        type: 'bar',
-        data: {
-            labels: labels,
-            datasets: [{
-                label: '貸出回数',
-                data: counts
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            indexAxis: 'y',
-            plugins: {
-                legend: {
-                    display: false
-                }
-            },
-            scales: {
-                x: {
-                    beginAtZero: true,
-                    ticks: {
-                        stepSize: 1
+        <script>
+            const labels = {{ labels | tojson }};
+            const counts = {{ counts | tojson }};
+
+            new Chart(document.getElementById('rankingChart'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '貸出回数',
+                        data: counts
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
                     }
                 }
-            }
-        }
-    });
-</script>
-</section>
+            });
+        </script>
+    </section>
+
+    <section class="member_ranking">
+        <h2>会員ランキング TOP3</h2>
+        {% if ranking %}
+        <table class="member-ranking-table">
+            <thead>
+                <tr>
+                    <th>順位</th>
+                    <th>会員名（ID）</th>
+                    <th>貸出冊数</th>
+                    <th>割合イメージ</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in ranking %}
+                <tr>
+                    <td>{{ item.rank }}位</td>
+                    <td>{{ item.name }} ({{ item.member_id }})</td>
+                    <td>{{ item.count }}冊</td>
+                    <td>
+                        <div class="member-progress-track">
+                            <div class="member-progress-bar" data-width="{{ item.percent }}"></div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>まだ貸出データがありません。</p>
+        {% endif %}
+    </section>
+
+    <script>
+        document.querySelectorAll('.member-progress-bar').forEach(bar => {
+            bar.style.width = bar.dataset.width + '%';
+        });
+    </script>
+
 <section class="genre_summary">
   <h2>登録本のジャンル別ランキング</h2>
   
